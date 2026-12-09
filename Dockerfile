@@ -5,14 +5,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     MPLBACKEND=Agg \
     PORT=7860
 
-# Hugging Face Spaces runs Docker containers as uid 1000
-RUN useradd -m -u 1000 appuser
+# System runtime libraries required by rasterio (GDAL) and HTTPS /vsicurl/
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libexpat1 ca-certificates libgomp1 && \
+    rm -rf /var/lib/apt/lists/* && \
+    useradd -m -u 1000 appuser
 
 WORKDIR /app
 
 COPY api/requirements.txt /app/api/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r /app/api/requirements.txt
+    pip install --no-cache-dir -r /app/api/requirements.txt && \
+    python -c "import rasterio, scipy, pandas, matplotlib, fastapi; from google import genai; print('Backend imports OK')"
 
 COPY --chown=1000:1000 api /app/api
 COPY --chown=1000:1000 processed_data /app/processed_data
