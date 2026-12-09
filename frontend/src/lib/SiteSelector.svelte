@@ -60,8 +60,8 @@
                 <input
                         class="site-selector__input__input"
                         type="datetime-local"
-                        id="mission-start"
-                        name="Mission Frame Start"
+                        id="mission-end"
+                        name="Mission Frame End"
                         bind:value={config.timeEnd}
                         min="1970-01-01"
                 />

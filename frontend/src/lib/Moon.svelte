@@ -40,13 +40,14 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
         // define moon geometry
-        const geometry = new THREE.SphereGeometry(1, 1024, 512);
+        const geometry = new THREE.SphereGeometry(1, 192, 96);
 
         const loader = new THREE.TextureLoader();
-        const colourMap = loader.load("lroc_color_poles_1k.jpg")
+        const baseUrl = import.meta.env.BASE_URL;
+        const colourMap = loader.load(`${baseUrl}lroc_color_poles_1k.jpg`);
         colourMap.colorSpace = THREE.SRGBColorSpace;
 
-        const depthMap = loader.load("ldem_3_8bit.jpg")
+        const depthMap = loader.load(`${baseUrl}ldem_3_8bit.jpg`);
 
         const material = new THREE.MeshStandardMaterial({
             map: colourMap,

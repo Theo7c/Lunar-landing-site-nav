@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: lunar-landing-site-nav-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: FRONTEND_URL
+        value: https://theo7c.github.io
+      - key: GEMINI_API_KEY
+        sync: false

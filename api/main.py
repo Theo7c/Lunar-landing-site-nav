@@ -3,16 +3,16 @@ import os
 import sys
 import time
 import numpy as np
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
-
-from analysis.GeminiAPICaller import GeneratePrefix, GenerateDefaultQuery, GetAIResponse, FormatResponse
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 if CURRENT_DIR not in sys.path:
     sys.path.insert(0, CURRENT_DIR)
 
+from analysis.GeminiAPICaller import GeneratePrefix, GenerateDefaultQuery, GetAIResponse, FormatResponse
 from analysis.horizon import GetHorizonsEphemeris
 from analysis.inspect_point import (
     inspect_site_terrain,
@@ -26,12 +26,16 @@ from analysis.score_calculator import (
 from analysis.scores_calculator import scores_calculator, DEFAULT_MAX_STOPS
 from analysis.render_route_map import render_rover_route_image
 
+load_dotenv()
+
 app = FastAPI()
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 origins = [
     "http://localhost:5173",
+    "http://localhost:4173",
+    "https://theo7c.github.io",
 ]
 
 frontend_url = os.getenv("FRONTEND_URL")
@@ -47,6 +51,11 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["Server-Timing", "X-Timings-Ms"],
 )
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "gemini_configured": bool(GEMINI_API_KEY)}
 
 
 def _format_time_window(time_start: str, time_end: str) -> tuple[str, str, str]:

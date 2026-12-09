@@ -10,7 +10,7 @@
     import { API_URL } from "./shared/config.svelte";
 
     onMount(() => {
-      fetch(`${API_URL}`, { mode: "no-cors" }).catch(() => {});
+      fetch(`${API_URL}health`, { mode: "no-cors" }).catch(() => {});
     });
 
     const w = (v) => Number(v) || 0;   // treat null/NaN weights as 0

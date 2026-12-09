@@ -20,4 +20,5 @@ export const SPACE_COLORS = [
     "#C3CAD9",  // lunar silver
 ];
 
-export const API_URL = "https://lunar-landing-site-nav.onrender.com/"
+const rawApiUrl = (import.meta.env.VITE_API_URL || "https://lunar-landing-site-nav.onrender.com/").trim();
+export const API_URL = rawApiUrl.endsWith("/") ? rawApiUrl : `${rawApiUrl}/`;
