@@ -215,23 +215,23 @@
     <div class="site-card__container">
         <div class="site-card__scores">
             <div class="site-card__score">
-                <img src={totalIcn}/>
+                <img src={totalIcn} alt="Total score"/>
                 {score.toFixed(2)}
             </div>
             <div class="site-card__score">
-                <img src={scienceIcn}/>
+                <img src={scienceIcn} alt="Science score"/>
                 {site.scores.s_science.toFixed(2)}
             </div>
             <div class="site-card__score">
-                <img src={safetyIcn}/>
+                <img src={safetyIcn} alt="Safety score"/>
                 {site.scores.s_safety.toFixed(2)}
             </div>
             <div class="site-card__score">
-                <img src={sunSmallIcn}/>
+                <img src={sunSmallIcn} alt="Solar illumination score"/>
                 {site.scores.s_sun.toFixed(2)}
             </div>
             <div class="site-card__score">
-                <img src={earthSmallIcn}/>
+                <img src={earthSmallIcn} alt="Earth visibility score"/>
                 {site.scores.s_earth.toFixed(2)}
             </div>
         </div>
@@ -316,7 +316,8 @@
         display: flex;
         justify-content: space-evenly;
         align-items: center;
-        height: 30px
+        min-height: 30px;
+        padding: 2px 0;
     }
 
     .site-card__header-col {
@@ -326,10 +327,16 @@
         display: flex;
         justify-content: center;
         align-items: center;
+        min-width: 0;
     }
 
     .site-card__header-coords {
-        font-size: 15px;
+        font-size: 13px;
+        margin: 0;
+        padding: 0 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .site-card__header-col__icn {

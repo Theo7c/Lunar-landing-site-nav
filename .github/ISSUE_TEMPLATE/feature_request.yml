@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest an improvement to lunar site analysis, datasets, or visualization
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature description
+      description: Describe the capability or visual enhancement you'd like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why would this help?
+      description: Explain the lunar mission planning or UX benefit.

@@ -1,7 +1,14 @@
+<div align="center">
+
+<img src="docs/banner.png" alt="Lunar Landing Site Navigator Banner" width="100%" />
+
 # Lunar Landing Site Navigator
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0ea5e9?style=for-the-badge&logo=githubpages&logoColor=white)](https://theo7c.github.io/Lunar-landing-site-nav/)
+**Interactive 3D lunar mission planning, geospatial hazard analysis, orbital ephemeris, and AI-assisted landing site evaluation.**
+
+[![Live App](https://img.shields.io/badge/Live%20App-GitHub%20Pages-0ea5e9?style=for-the-badge&logo=githubpages&logoColor=white)](https://theo7c.github.io/Lunar-landing-site-nav/)
 [![NASA Space Apps 2026](https://img.shields.io/badge/NASA%20Space%20Apps%202026-Local%20Winner%3A%20Best%20Use%20of%20Data-f59e0b?style=for-the-badge&logo=nasa&logoColor=white)](https://www.spaceappschallenge.org/2026/find-a-team/moonfall/?tab=project)
+[![Release](https://img.shields.io/github/v/release/Theo7c/Lunar-landing-site-nav?style=for-the-badge&color=6366f1)](https://github.com/Theo7c/Lunar-landing-site-nav/releases)
 
 [![Deploy to GitHub Pages](https://github.com/Theo7c/Lunar-landing-site-nav/actions/workflows/pages.yml/badge.svg)](https://github.com/Theo7c/Lunar-landing-site-nav/actions/workflows/pages.yml)
 [![CI](https://github.com/Theo7c/Lunar-landing-site-nav/actions/workflows/ci.yml/badge.svg)](https://github.com/Theo7c/Lunar-landing-site-nav/actions/workflows/ci.yml)
@@ -11,17 +18,30 @@
 ![NASA LRO LOLA](https://img.shields.io/badge/Data-NASA%20LRO%20LOLA%20%2B%20JPL%20Horizons-0b3d91)
 ![License: MIT](https://img.shields.io/badge/License-MIT-22c55e)
 
-> **Try it live:** **[https://theo7c.github.io/Lunar-landing-site-nav/](https://theo7c.github.io/Lunar-landing-site-nav/)**
->
-> **NASA Space Apps Challenge 2026 (Team Moonfall):** **[Project Showcase](https://www.spaceappschallenge.org/2026/find-a-team/moonfall/?tab=project)** · **[Visual Walkthrough Slides](https://docs.google.com/presentation/d/1L2ga50d0BYGZ_xTR7sy67_gp1S9Lelfc/edit?usp=sharing&ouid=114225838610489975589&rtpof=true&sd=true)** · **[Science & Math Report](docs/SCIENCE_AND_MATH.md)** · **[Self-Hosting Guide](docs/DEPLOYMENT.md)**
+[Live Demo](https://theo7c.github.io/Lunar-landing-site-nav/) ·
+[Visual Walkthrough Slides](https://docs.google.com/presentation/d/1L2ga50d0BYGZ_xTR7sy67_gp1S9Lelfc/edit?usp=sharing&ouid=114225838610489975589&rtpof=true&sd=true) ·
+[Features](#key-features) ·
+[Architecture](#system-architecture) ·
+[API](#rest-api-reference) ·
+[Science & Math](docs/SCIENCE_AND_MATH.md) ·
+[Deployment](docs/DEPLOYMENT.md)
 
-An interactive 3D lunar mission planning, geospatial hazard evaluation, orbital ephemeris, and Multi-Criteria Decision-Making (MCDM) platform for identifying, scoring, and comparing candidate lunar landing sites and rover traverse routes.
+</div>
+
+---
+
+## At a Glance
+
+| Candidate Sites Screened | Scientific Targets (SSIs) | Horizon Ray-Casting | Evaluation Engine |
+| :---: | :---: | :---: | :---: |
+| **52,090** | **12,357** | **360° / 80 km** | **4 MCDM Criteria + Gemini AI** |
+| Precomputed South Pole & global LOLA hazard grid | PSR ice traps, geologic sites & LROC lunar pits | Exact spherical trigonometry terrain masks | Safety, Science, Solar Illumination & Direct-to-Earth |
 
 ---
 
 ## Preview
 
-| 3D Lunar Globe & Mission Controls | Live Site Comparison & Rover Route Maps |
+| 3D Lunar Globe & Mission Controls | Site Comparison & Hillshaded Traverse Maps |
 | :---: | :---: |
 | ![3D Lunar Globe and Mission Controls](docs/app-overview.png) | ![Site Telemetry Cards, Ephemeris Charts, and Rover Route Maps](docs/site-comparison.png) |
 
@@ -29,12 +49,12 @@ An interactive 3D lunar mission planning, geospatial hazard evaluation, orbital 
 
 ## Key Features
 
-- **Interactive 3D LRO Lunar Globe:** Displacement-mapped WebGL Moon rendered in Three.js using NASA LROC albedo (`lroc_color_poles_1k.jpg`) and LOLA elevation (`ldem_3_8bit.jpg`) maps with click-to-inspect coordinate raycasting and color-coded landing site pins.
+- **Interactive 3D LRO Lunar Globe:** Displacement-mapped WebGL Moon rendered in Three.js using NASA LROC albedo (`lroc_color_poles_1k.jpg`) and LOLA elevation (`ldem_3_8bit.jpg`) textures with click-to-inspect coordinate raycasting and color-coded landing site pins.
 - **52,090-Site Vectorized Screening (`cKDTree` + NumPy):** Ranks candidate landing sites across the lunar South Pole and global grid in milliseconds against configurable touchdown slope, surface roughness, and rover range limits.
 - **On-Demand Remote DEM Streaming (`/vsicurl/`):** Inspect any custom lunar coordinate `(lat, lon)` via HTTP byte-range streaming against NASA SVS LRO LOLA GeoTIFFs (`ldem_64.tif`) with automatic CSV persistence.
 - **360° Spherical Horizon Ray-Casting & Live JPL Horizons Ephemeris:** Computes exact spherical-geometry horizon profiles out to 80 km and integrates real-time NASA JPL Horizons Sun & Earth topocentric elevation curves for solar power and Direct-to-Earth (DTE) line-of-sight communications.
 - **Rover Orienteering & Hillshaded Route Maps:** Solves the distance-constrained rover traverse problem (up to 20 stops via marginal-gain greedy search + 2-opt optimization) across **12,357 Sites of Scientific Interest (SSIs)** and streams 2D Lambertian-hillshaded PNG traverse maps.
-- **Gemini AI Mission Weighting:** Translates natural-language mission descriptions (e.g., power architecture, hazard tolerance, science goals) into MCDM weights, candidate coordinates, and engineering justifications via Google Gemini.
+- **Gemini AI Mission Weighting:** Translates natural-language mission descriptions (power architecture, hazard tolerance, science goals) into MCDM weights, candidate coordinates, and engineering justifications via Google Gemini.
 
 ---
 
@@ -76,21 +96,31 @@ Includes quick-select presets for **Apollo 11–17**, **Chang'e 3 / 4 / 5**, **C
 
 ## Project Structure
 
+<details>
+<summary><strong>View full repository tree</strong></summary>
+
 ```text
 Lunar-landing-site-nav/
-├── .github/workflows/
-│   ├── ci.yml                               # Frontend build check + backend syntax/encoding verification
-│   └── pages.yml                            # Automated GitHub Pages build & deployment
-├── Dockerfile                               # Multi-platform API container (HF Spaces, Render, local Docker)
+├── .github/
+│   ├── ISSUE_TEMPLATE/                      # Structured YAML bug report & feature request forms
+│   ├── workflows/
+│   │   ├── ci.yml                           # Frontend build check + backend syntax/encoding verification
+│   │   └── pages.yml                        # Automated GitHub Pages build & deployment
+│   ├── CODE_OF_CONDUCT.md
+│   ├── CONTRIBUTING.md
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── SECURITY.md
+├── Dockerfile                               # Multi-platform API container (Render, local Docker)
 ├── render.yaml                              # Render Blueprint pointing to root Dockerfile
 ├── .env.example                             # Environment variable template (API + frontend)
 ├── docs/
-│   ├── DEPLOYMENT.md                        # Step-by-step HF Spaces, Render & GitHub Pages setup guide
+│   ├── DEPLOYMENT.md                        # Step-by-step Render & GitHub Pages setup guide
 │   ├── SCIENCE_AND_MATH.md                  # Full geodesy, DEM, horizon, ephemeris, orienteering & WebGL math
 │   ├── app-overview.png                     # Dashboard overview screenshot
+│   ├── banner.png                           # Project hero & social preview banner
 │   └── site-comparison.png                  # Site telemetry cards & route maps screenshot
 ├── api/
-│   ├── main.py                              # FastAPI routes, CORS config, /health & ephemeris/scoring integration
+│   ├── main.py                              # FastAPI routes, CORS/security headers, rate limit & /health
 │   ├── requirements.txt                     # Python backend dependencies (UTF-8)
 │   ├── processed_data/                      # Cached custom user-inspected sites & 360° horizons
 │   └── analysis/
@@ -114,6 +144,8 @@ Lunar-landing-site-nav/
 ├── processed_data/                          # Precomputed baseline datasets (52,090 sites, horizons, 12,357 SSIs)
 └── raw_data/                                # Offline DEM ingestion & SSI catalog build scripts
 ```
+
+</details>
 
 ---
 
@@ -168,10 +200,10 @@ Open `http://localhost:5173`.
 ## Deployment & Security
 
 - **Frontend (GitHub Pages):** Every push to `main` touching `frontend/**` automatically builds and deploys the static bundle to **`https://theo7c.github.io/Lunar-landing-site-nav/`** via [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
-- **Backend (Render Free Tier):** Deployed from the root [`Dockerfile`](Dockerfile) and [`render.yaml`](render.yaml) Blueprint (or HF Spaces Docker on PRO), then wired to GitHub Pages via the `VITE_API_URL` Actions variable.
+- **Backend (Render Free Tier):** Deployed from the root [`Dockerfile`](Dockerfile) and [`render.yaml`](render.yaml) Blueprint, then wired to GitHub Pages via the `VITE_API_URL` Actions variable.
 - **Security:** `GEMINI_API_KEY` stays strictly server-side in Render environment variables (never committed to git or bundled into `frontend/dist`); `/api/ai` is per-IP rate-limited (`10 req/min`) and prompt-bounded (`600 chars`), all coordinate/range/image parameters are validated, CORS is locked to `https://theo7c.github.io` and local dev ports, and security response headers are enforced.
 
-See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for full step-by-step instructions.
+See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for full step-by-step instructions and **[.github/CONTRIBUTING.md](.github/CONTRIBUTING.md)** if you'd like to contribute.
 
 ---
 
