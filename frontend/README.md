@@ -31,5 +31,5 @@ VITE_BASE_PATH=/Lunar-landing-site-nav/ VITE_API_URL=https://your-api-url/ npm r
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `VITE_API_URL` | `https://lunar-landing-site-nav.onrender.com/` | FastAPI backend base URL |
+| `VITE_API_URL` | `https://lunar-landing-site-nav-api.onrender.com/` | FastAPI backend base URL |
 | `VITE_BASE_PATH` | `./` | Public base path for Vite assets (set to `/Lunar-landing-site-nav/` on GitHub Pages) |
