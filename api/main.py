@@ -1,10 +1,11 @@
+from collections import defaultdict
 from datetime import datetime
 import os
 import sys
 import time
 import numpy as np
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
@@ -46,23 +47,39 @@ if frontend_url:
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "OPTIONS"],
     allow_headers=["*"],
     expose_headers=["Server-Timing", "X-Timings-Ms"],
 )
 
+_AI_RATE_LIMIT = 10
+_AI_WINDOW_SECONDS = 60.0
+_ai_request_log: dict[str, list[float]] = defaultdict(list)
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
+
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "gemini_configured": bool(GEMINI_API_KEY)}
+    return {"status": "ok"}
 
 
 def _format_time_window(time_start: str, time_end: str) -> tuple[str, str, str]:
-    dt0 = datetime.fromisoformat(time_start)
-    t0 = dt0.strftime("%Y-%m-%d %H:%M")
+    try:
+        dt0 = datetime.fromisoformat(time_start)
+        dt1 = datetime.fromisoformat(time_end)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid ISO-8601 timestamp.") from exc
 
-    dt1 = datetime.fromisoformat(time_end)
+    t0 = dt0.strftime("%Y-%m-%d %H:%M")
     t1 = dt1.strftime("%Y-%m-%d %H:%M")
 
     delta_ms = abs((dt1 - dt0).total_seconds() * 1_000)
@@ -207,20 +224,20 @@ def _build_full_site_payload(
 # ==============================================================================
 @app.get("/")
 async def root(
-    lat: float,
-    lng: float,
-    time_start: str,
-    time_end: str,
-    area_radius_m: float | None = None,
+    lat: float = Query(..., ge=-90.0, le=90.0),
+    lng: float = Query(..., ge=-180.0, le=180.0),
+    time_start: str = Query(...),
+    time_end: str = Query(...),
+    area_radius_m: float | None = Query(None, gt=0.0, le=5000.0),
     max_slope_limit_deg: float = 15.0,
     mean_slope_limit_deg: float = 10.0,
     roughness_limit_m: float = 25.0,
     slope_weight: float = 0.60,
-    r_max_km: float = 12.0,
+    r_max_km: float = Query(12.0, ge=0.0, le=100.0),
     decay_rate: float = 0.15,
     science_half_sat: float = 5.0,
     return_to_lander: bool = False,
-    max_stops: int = DEFAULT_MAX_STOPS,
+    max_stops: int = Query(DEFAULT_MAX_STOPS, ge=1, le=30),
 ):
     t_start = time.perf_counter()
     t0, t1, resolution = _format_time_window(time_start, time_end)
@@ -266,18 +283,18 @@ async def root(
 # ==============================================================================
 @app.get("/api/site/inspect")
 async def inspect_site_fast(
-    lat: float,
-    lng: float,
-    area_radius_m: float | None = None,
+    lat: float = Query(..., ge=-90.0, le=90.0),
+    lng: float = Query(..., ge=-180.0, le=180.0),
+    area_radius_m: float | None = Query(None, gt=0.0, le=5000.0),
     max_slope_limit_deg: float = 15.0,
     mean_slope_limit_deg: float = 10.0,
     roughness_limit_m: float = 25.0,
     slope_weight: float = 0.60,
-    r_max_km: float = 12.0,
+    r_max_km: float = Query(12.0, ge=0.0, le=100.0),
     decay_rate: float = 0.15,
     science_half_sat: float = 5.0,
     return_to_lander: bool = False,
-    max_stops: int = DEFAULT_MAX_STOPS,
+    max_stops: int = Query(DEFAULT_MAX_STOPS, ge=1, le=30),
 ):
     t_start = time.perf_counter()
 
@@ -335,15 +352,15 @@ async def inspect_site_fast(
 # ==============================================================================
 @app.get("/api/site/route-map")
 async def get_route_map(
-    lat: float,
-    lng: float,
-    area_radius_m: float | None = None,
-    r_max_km: float = 12.0,
+    lat: float = Query(..., ge=-90.0, le=90.0),
+    lng: float = Query(..., ge=-180.0, le=180.0),
+    area_radius_m: float | None = Query(None, gt=0.0, le=5000.0),
+    r_max_km: float = Query(12.0, ge=0.0, le=100.0),
     decay_rate: float = 0.15,
     return_to_lander: bool = False,
-    max_stops: int = DEFAULT_MAX_STOPS,
-    size_px: int = 150,
-    dpi: int = 100,
+    max_stops: int = Query(DEFAULT_MAX_STOPS, ge=1, le=30),
+    size_px: int = Query(150, ge=64, le=512),
+    dpi: int = Query(100, ge=50, le=200),
 ):
     t_start = time.perf_counter()
 
@@ -393,18 +410,18 @@ async def all_sites_scores(
     w_science: float = 0.25,
     w_sun: float = 0.25,
     w_earth: float = 0.25,
-    top_n: int = 5,
+    top_n: int = Query(5, ge=1, le=50),
     time_start: str = "2027-01-01T00:00:00",
     time_end: str = "2027-01-30T00:00:00",
     max_slope_limit_deg: float = 15.0,
     mean_slope_limit_deg: float = 10.0,
     roughness_limit_m: float = 25.0,
     slope_weight: float = 0.60,
-    r_max_km: float = 12.0,
+    r_max_km: float = Query(12.0, ge=0.0, le=100.0),
     decay_rate: float = 0.15,
     science_half_sat: float = 5.0,
     return_to_lander: bool = False,
-    max_stops: int = DEFAULT_MAX_STOPS,
+    max_stops: int = Query(DEFAULT_MAX_STOPS, ge=1, le=30),
     filter_infeasible: bool = True,
 ):
     """
@@ -515,10 +532,34 @@ async def all_sites_scores(
     }
 
 @app.get("/api/ai")
-def route(query):
-    prefix = GeneratePrefix()
-    response = GetAIResponse(GEMINI_API_KEY, query, prefix)
-    weights, coords, justifications = FormatResponse(response)
+def route(
+    request: Request,
+    query: str = Query(..., min_length=1, max_length=600),
+):
+    if not GEMINI_API_KEY:
+        raise HTTPException(status_code=503, detail="AI assistant is not configured.")
+
+    forwarded_for = request.headers.get("x-forwarded-for", "")
+    client_ip = (
+        forwarded_for.split(",")[0].strip()
+        if forwarded_for
+        else (request.client.host if request.client else "unknown")
+    )
+    now = time.monotonic()
+    recent = [t for t in _ai_request_log[client_ip] if now - t < _AI_WINDOW_SECONDS]
+    if len(recent) >= _AI_RATE_LIMIT:
+        _ai_request_log[client_ip] = recent
+        raise HTTPException(status_code=429, detail="Rate limit exceeded. Please wait a minute and try again.")
+    recent.append(now)
+    _ai_request_log[client_ip] = recent
+
+    try:
+        prefix = GeneratePrefix()
+        response = GetAIResponse(GEMINI_API_KEY, query, prefix)
+        weights, coords, justifications = FormatResponse(response)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="AI service request failed.") from exc
+
     return {
         "weights": weights,
         "coords": coords,

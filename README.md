@@ -43,7 +43,7 @@ An interactive 3D lunar mission planning, geospatial hazard evaluation, orbital 
 ```mermaid
 flowchart LR
     User["Browser"] --> GHPages["GitHub Pages<br/>theo7c.github.io/Lunar-landing-site-nav/<br/>(Svelte 5 + Vite + Three.js + Chart.js)"]
-    GHPages -->|"HTTPS REST API<br/>(VITE_API_URL)"| API["FastAPI Scientific Backend<br/>(Docker · HF Spaces / Render)"]
+    GHPages -->|"HTTPS REST API<br/>(VITE_API_URL)"| API["FastAPI Scientific Backend<br/>(Docker · Render)"]
     API --> Data["Precomputed Catalogs<br/>52,090 sites · 360° horizons · 12,357 SSIs"]
     API -->|"/vsicurl/ HTTP Range"| LOLA["NASA SVS LRO LOLA DEM"]
     API -->|"Topocentric Ephemeris"| JPL["NASA JPL Horizons API"]
@@ -121,7 +121,7 @@ Lunar-landing-site-nav/
 
 | Method | Endpoint | Key Parameters | Response |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | — | `{"status": "ok", "gemini_configured": bool}` |
+| `GET` | `/health` | — | `{"status": "ok"}` |
 | `GET` | `/` | `lat`, `lng`, `time_start`, `time_end`, lander/rover constraints | Full site telemetry, 360° horizon profile, Sun/Earth ephemeris time series & exact `[0, 1]` scores |
 | `GET` | `/api/site/inspect` | `lat`, `lng`, `area_radius_m`, lander/rover constraints | Fast 12-column terrain metrics, `s_safety`, `s_science`, and step timings |
 | `GET` | `/api/site/route-map` | `lat`, `lng`, `r_max_km`, `return_to_lander`, `size_px`, `dpi` | `image/png` stream of Lambertian hillshaded DEM, landing dispersion zone, and optimal rover route |
@@ -165,10 +165,11 @@ Open `http://localhost:5173`.
 
 ---
 
-## Deployment & Hosting
+## Deployment & Security
 
 - **Frontend (GitHub Pages):** Every push to `main` touching `frontend/**` automatically builds and deploys the static bundle to **`https://theo7c.github.io/Lunar-landing-site-nav/`** via [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
-- **Backend (Self-Hosted Container):** Package and deploy the root [`Dockerfile`](Dockerfile) to **Hugging Face Spaces (Docker SDK, free 16 GB RAM — recommended)** or **Render** ([`render.yaml`](render.yaml)), then set the GitHub Actions Repository Variable **`VITE_API_URL`** to your API URL and re-run the Pages workflow.
+- **Backend (Render Free Tier):** Deployed from the root [`Dockerfile`](Dockerfile) and [`render.yaml`](render.yaml) Blueprint (or HF Spaces Docker on PRO), then wired to GitHub Pages via the `VITE_API_URL` Actions variable.
+- **Security:** `GEMINI_API_KEY` stays strictly server-side in Render environment variables (never committed to git or bundled into `frontend/dist`); `/api/ai` is per-IP rate-limited (`10 req/min`) and prompt-bounded (`600 chars`), all coordinate/range/image parameters are validated, CORS is locked to `https://theo7c.github.io` and local dev ports, and security response headers are enforced.
 
 See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for full step-by-step instructions.
 
