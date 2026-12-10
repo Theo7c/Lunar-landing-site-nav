@@ -193,66 +193,78 @@
     // SSI image
     const routeMapBase = API_URL + "api/site/route-map";
 
+    let stableRoverDist = $state(10);
+    $effect(() => {
+        const raw = inputs.roverDist;
+        if (raw === null || raw === "" || raw === undefined) return;
+        const n = Number(raw);
+        if (Number.isFinite(n)) {
+            stableRoverDist = Math.min(100, Math.max(0, n));
+        }
+    });
+
     const routeMapUrl = $derived(
         `${routeMapBase}?` + new URLSearchParams({
             lat: site.lat,
             lng: site.lng,
-            r_max_km: inputs.roverDist,
+            r_max_km: stableRoverDist,
             return_to_lander: !!inputs.return,
-            area_radius_m: inputs.lander.area_radius_m,
+            area_radius_m: inputs.lander?.area_radius_m ?? 250,
             dpi: 100,   // card-sized, the default 200 is slower and heavier
         })
     );
 
-    $effect(() => {
-        // update border colour based on order in list
-        document.getElementsByClassName("site-card__container")[id].style.borderColor = SPACE_COLORS[id]
-    });
+    const currentPoint = $derived(
+        site.data?.[Math.min(config.i, Math.max((site.data?.length ?? 1) - 1, 0))] ?? null
+    );
 
 </script>
 
 <div class="site-card__wrapper">
-    <div class="site-card__container">
+    <div class="site-card__container" style:border-color={SPACE_COLORS[id % SPACE_COLORS.length]}>
         <div class="site-card__scores">
             <div class="site-card__score">
                 <img src={totalIcn} alt="Total score"/>
-                {score.toFixed(2)}
+                {fmt(score, 2)}
             </div>
             <div class="site-card__score">
                 <img src={scienceIcn} alt="Science score"/>
-                {site.scores.s_science.toFixed(2)}
+                {fmt(site.scores?.s_science, 2)}
             </div>
             <div class="site-card__score">
                 <img src={safetyIcn} alt="Safety score"/>
-                {site.scores.s_safety.toFixed(2)}
+                {fmt(site.scores?.s_safety, 2)}
             </div>
             <div class="site-card__score">
                 <img src={sunSmallIcn} alt="Solar illumination score"/>
-                {site.scores.s_sun.toFixed(2)}
+                {fmt(site.scores?.s_sun, 2)}
             </div>
             <div class="site-card__score">
                 <img src={earthSmallIcn} alt="Earth visibility score"/>
-                {site.scores.s_earth.toFixed(2)}
+                {fmt(site.scores?.s_earth, 2)}
             </div>
         </div>
 
         <div class="site-card__actions">
-            <img class="site-card__action" src={resetIcn} alt="reset zoom" onclick={() => {earthChart.resetZoom(); sunChart.resetZoom()}}/>
+            <img class="site-card__action" src={resetIcn} alt="reset zoom" onclick={() => {earthChart?.resetZoom(); sunChart?.resetZoom()}}/>
             <img class="site-card__action" src={crossIcn} alt="remove site" onclick={() => sites.splice(id, 1)}/>
         </div>
         <div class="site-card__header-row">
             <div class="site-card__header-col">
-                <p class="site-card__header-col__title site-card__header-coords">
-                    {site.name} · {fmt(site.lat, 2)}° {fmt(site.lng, 2)}° {fmt(site.alt, 1)} km
+                <p
+                    class="site-card__header-col__title site-card__header-coords"
+                    title="{site.name ? `${site.name} · ` : ''}{fmt(site.lat, 2)}° {fmt(site.lng, 2)}° {fmt(site.alt, 1)} km"
+                >
+                    {#if site.name}{site.name} · {/if}{fmt(site.lat, 2)}° {fmt(site.lng, 2)}° {fmt(site.alt, 1)} km
                 </p>
             </div>
             <div class="site-card__header-col">
                 <img class="site-card__header-col__icn" src={sunIcn} alt="sun icon"/>
-                <h4 class="site-card__header-col__title">{(site.data[config.i].sunEl.toFixed(2))}°</h4>
+                <h4 class="site-card__header-col__title">{fmt(currentPoint?.sunEl, 2)}°</h4>
             </div>
             <div class="site-card__header-col">
                 <img class="site-card__header-col__icn" src={earthIcn} alt="earth icon"/>
-                <h4 class="site-card__header-col__title">{site.data[config.i].earthEl.toFixed(2)}°</h4>
+                <h4 class="site-card__header-col__title">{fmt(currentPoint?.earthEl, 2)}°</h4>
             </div>
         </div>
         <div class="site-card__outputs">
@@ -322,12 +334,17 @@
 
     .site-card__header-col {
         background-color: #212123;
-        width: 100%;
+        flex: 1 1 0;
         height: 100%;
         display: flex;
         justify-content: center;
         align-items: center;
         min-width: 0;
+    }
+
+    .site-card__header-col:first-child {
+        flex: 2.2 1 0;
+        justify-content: flex-start;
     }
 
     .site-card__header-coords {

@@ -32,8 +32,16 @@
     }
 
     function onAddSiteClick() {
+        const lat = Number(inputs.lat);
+        const lng = Number(inputs.lng);
+        if (
+            inputs.lat === null || inputs.lat === "" || !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+            inputs.lng === null || inputs.lng === "" || !Number.isFinite(lng) || lng < -180 || lng > 180
+        ) {
+            return;
+        }
         const name = customName.trim() || defaultName;
-        addSite(inputs.lat, inputs.lng, name);
+        addSite(lat, lng, name);
         customName = "";   // next site starts from the default again
     }
 </script>
@@ -127,7 +135,7 @@
                         max="180"
                 />
             </div>
-            <button id="add-site" class="site-selector__input__input site-selector__button" type="submit" onclick={onAddSiteClick}>Add</button>
+            <button id="add-site" class="site-selector__input__input site-selector__button" type="button" onclick={onAddSiteClick}>Add</button>
         </div>
     </div>
 </div>

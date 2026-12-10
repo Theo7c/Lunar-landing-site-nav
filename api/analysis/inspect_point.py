@@ -58,13 +58,19 @@ _GDAL_ENV.__enter__()  #[cite: 3]
 
 
 def _resolve_path(rel_path: str) -> str:
+    repo_root = os.path.abspath(os.path.join(_CURRENT_DIR, "..", ".."))
+    repo_candidate = os.path.join(repo_root, rel_path)
+    if os.path.exists(repo_candidate):
+        return repo_candidate
+    parent_dir = os.path.dirname(repo_candidate)
+    if parent_dir and os.path.isdir(parent_dir) and rel_path.startswith("processed_data"):
+        return repo_candidate
     if os.path.exists(rel_path):
         return rel_path
-    for up in ("..", os.path.join("..", "..")):
-        candidate = os.path.abspath(os.path.join(_CURRENT_DIR, up, rel_path))
-        if os.path.exists(candidate):
-            return candidate
-    return rel_path
+    api_candidate = os.path.abspath(os.path.join(_CURRENT_DIR, "..", rel_path))
+    if os.path.exists(api_candidate):
+        return api_candidate
+    return repo_candidate if rel_path.startswith("processed_data") else rel_path
 
 
 def _cleanup_datasets() -> None:

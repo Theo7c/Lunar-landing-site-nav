@@ -74,7 +74,8 @@ body {
 }
 
 .site-selector__input__header {
-  line-height: 0;
+  line-height: 1.2;
+  margin: 0.35em 0 0.2em;
   color: var(--text-h);
 }
 
@@ -113,8 +114,15 @@ body {
   filter: brightness(1.08);
 }
 
+.site-selector__button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .site-selector__justification {
-  width: 40vw;
+  width: 92%;
+  max-width: 44vw;
+  box-sizing: border-box;
   font-size: 12px;
   color: #cbd5e1;
 }
