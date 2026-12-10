@@ -103,13 +103,9 @@ Includes quick-select presets for **Apollo 11–17**, **Chang'e 3 / 4 / 5**, **C
 Lunar-landing-site-nav/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/                      # Structured YAML bug report & feature request forms
-│   ├── workflows/
-│   │   ├── ci.yml                           # Frontend build check + backend syntax/encoding verification
-│   │   └── pages.yml                        # Automated GitHub Pages build & deployment
-│   ├── CODE_OF_CONDUCT.md
-│   ├── CONTRIBUTING.md
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   └── SECURITY.md
+│   └── workflows/
+│       ├── ci.yml                           # Frontend build check + backend syntax/encoding verification
+│       └── pages.yml                        # Automated GitHub Pages build & deployment
 ├── Dockerfile                               # Multi-platform API container (Render, local Docker)
 ├── render.yaml                              # Render Blueprint pointing to root Dockerfile
 ├── .env.example                             # Environment variable template (API + frontend)
@@ -122,7 +118,6 @@ Lunar-landing-site-nav/
 ├── api/
 │   ├── main.py                              # FastAPI routes, CORS/security headers, rate limit & /health
 │   ├── requirements.txt                     # Python backend dependencies (UTF-8)
-│   ├── processed_data/                      # Cached custom user-inspected sites & 360° horizons
 │   └── analysis/
 │       ├── AstronomicalScore.py             # Solar/Earth horizon visibility helpers
 │       ├── GeminiAPICaller.py               # Google Gemini client for natural-language mission weighting
@@ -203,7 +198,7 @@ Open `http://localhost:5173`.
 - **Backend (Render Free Tier):** Deployed from the root [`Dockerfile`](Dockerfile) and [`render.yaml`](render.yaml) Blueprint, then wired to GitHub Pages via the `VITE_API_URL` Actions variable.
 - **Security:** `GEMINI_API_KEY` stays strictly server-side in Render environment variables (never committed to git or bundled into `frontend/dist`); `/api/ai` is per-IP rate-limited (`10 req/min`) and prompt-bounded (`600 chars`), all coordinate/range/image parameters are validated, CORS is locked to `https://theo7c.github.io` and local dev ports, and security response headers are enforced.
 
-See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for full step-by-step instructions and **[.github/CONTRIBUTING.md](.github/CONTRIBUTING.md)** if you'd like to contribute.
+See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for full step-by-step instructions.
 
 ---
 
