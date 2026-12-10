@@ -154,7 +154,7 @@
         for (let i = 0; i < list.length; i++) {
             const site = list[i];
             const r = 1 + (Number(site.alt) * EXAGGERATION) / R_MOON_KM;
-            const markerMaterial = new THREE.MeshBasicMaterial({ color: SPACE_COLORS[i]});
+            const markerMaterial = new THREE.MeshBasicMaterial({ color: SPACE_COLORS[i % SPACE_COLORS.length] });
             const marker = new THREE.Mesh(markerGeometry, markerMaterial);
             marker.position.copy(latLonToVector3(Number(site.lat), Number(site.lng), r));
             markerGroup.add(marker);

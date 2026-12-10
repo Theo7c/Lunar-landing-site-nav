@@ -28,12 +28,17 @@ DEFAULT_MAX_STOPS = 20
 
 
 def _resolve_csv_path(rel_path: str) -> str:
-    if os.path.exists(rel_path):
-        return rel_path
-    for base in (CURRENT_DIR, os.path.dirname(CURRENT_DIR), os.path.dirname(os.path.dirname(CURRENT_DIR))):
+    repo_root = os.path.dirname(os.path.dirname(CURRENT_DIR))
+    for base in (repo_root, os.path.dirname(CURRENT_DIR), CURRENT_DIR):
         candidate = os.path.join(base, rel_path)
         if os.path.exists(candidate):
             return candidate
+    if os.path.exists(rel_path):
+        return rel_path
+    repo_candidate = os.path.join(repo_root, rel_path)
+    parent_dir = os.path.dirname(repo_candidate)
+    if parent_dir and os.path.isdir(parent_dir) and rel_path.startswith("processed_data"):
+        return repo_candidate
     return rel_path
 
 

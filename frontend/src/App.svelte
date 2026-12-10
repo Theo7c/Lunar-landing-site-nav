@@ -17,16 +17,20 @@
 
     const rankedSites = $derived(
         sites
-          .map((site, index) => ({
-              site,
-              index,   // position in the original array
-              score:
-                  (w(site.scores?.s_science) * w(inputs.science) +
+          .map((site, index) => {
+              const weightSum = w(inputs.science) + w(inputs.safety) + w(inputs.sun) + w(inputs.earth);
+              const score = weightSum > 0
+                  ? (w(site.scores?.s_science) * w(inputs.science) +
                       w(site.scores?.s_safety) * w(inputs.safety) +
                       w(site.scores?.s_sun) * w(inputs.sun) +
-                      w(site.scores?.s_earth) * w(inputs.earth)) /
-                  (w(inputs.science) + w(inputs.safety) + w(inputs.sun) + w(inputs.earth)),
-          }))
+                      w(site.scores?.s_earth) * w(inputs.earth)) / weightSum
+                  : 0;
+              return {
+                  site,
+                  index,   // position in the original array
+                  score,
+              };
+          })
           .sort((a, b) => b.score - a.score)   // highest first
     );
 

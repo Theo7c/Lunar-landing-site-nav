@@ -29,13 +29,24 @@ function applyTimes(data, resolution) {
     config.i = Math.min(config.i, Math.max(config.times.length - 1, 0));
 }
 
+const getSafeRoverDist = () => {
+    const n = Number(inputs.roverDist);
+    if (inputs.roverDist === null || inputs.roverDist === "" || !Number.isFinite(n)) return 10;
+    return Math.min(100, Math.max(0, n));
+};
+
 async function fetchSite(lat, lng, start, end, signal) {
-    // query API for data for a specific site
+    // query API for data for a specific site (omit area_radius_m to preserve base CSV cache hits)
     const params = new URLSearchParams({
         lat,
         lng,
         time_start: start,
         time_end: end,
+        r_max_km: getSafeRoverDist(),
+        return_to_lander: !!inputs.return,
+        max_slope_limit_deg: inputs.lander?.max_slope_limit_deg ?? 15.0,
+        mean_slope_limit_deg: inputs.lander?.mean_slope_limit_deg ?? 10.0,
+        roughness_limit_m: inputs.lander?.roughness_limit_m ?? 25.0,
     });
 
     const res = await fetch(`${API_URL}?${params}`, { signal });
@@ -71,6 +82,10 @@ $effect.root(() => {
         const start = config.timeStart;
         const end = config.timeEnd;
 
+        if (!start || !end || Number.isNaN(Date.parse(start)) || Number.isNaN(Date.parse(end)) || new Date(end) <= new Date(start)) {
+            return;
+        }
+
         const controller = new AbortController(); //  ensures no overlaps
 
         (async () => {
@@ -84,9 +99,14 @@ $effect.root(() => {
 
                 untrack(() => {
                     results.forEach((res, i) => {
-                        if (sites[i]) sites[i].data = res.data;
+                        if (sites[i]) {
+                            sites[i].data = res.data;
+                            sites[i].scores = res.scores;
+                        }
                     });
-                    applyTimes(results[0].data, results[0].resolution);
+                    if (results.length > 0) {
+                        applyTimes(results[0].data, results[0].resolution);
+                    }
                 });
             } catch (e) {
                 if (e.name !== "AbortError") console.error(e);

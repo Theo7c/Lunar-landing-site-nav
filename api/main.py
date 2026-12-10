@@ -79,6 +79,9 @@ def _format_time_window(time_start: str, time_end: str) -> tuple[str, str, str]:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="Invalid ISO-8601 timestamp.") from exc
 
+    if dt1 <= dt0:
+        raise HTTPException(status_code=400, detail="time_end must be after time_start.")
+
     t0 = dt0.strftime("%Y-%m-%d %H:%M")
     t1 = dt1.strftime("%Y-%m-%d %H:%M")
 
