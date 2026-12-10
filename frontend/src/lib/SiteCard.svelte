@@ -218,6 +218,10 @@
         site.data?.[Math.min(config.i, Math.max((site.data?.length ?? 1) - 1, 0))] ?? null
     );
 
+    const headerLabel = $derived(
+        `${site.name ? `${site.name} · ` : ""}${fmt(site.lat, 2)}° ${fmt(site.lng, 2)}° ${fmt(site.alt, 1)} km`
+    );
+
 </script>
 
 <div class="site-card__wrapper">
@@ -253,9 +257,9 @@
             <div class="site-card__header-col">
                 <p
                     class="site-card__header-col__title site-card__header-coords"
-                    title="{site.name ? `${site.name} · ` : ''}{fmt(site.lat, 2)}° {fmt(site.lng, 2)}° {fmt(site.alt, 1)} km"
+                    title={headerLabel}
                 >
-                    {#if site.name}{site.name} · {/if}{fmt(site.lat, 2)}° {fmt(site.lng, 2)}° {fmt(site.alt, 1)} km
+                    {headerLabel}
                 </p>
             </div>
             <div class="site-card__header-col">
